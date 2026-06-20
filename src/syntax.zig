@@ -203,19 +203,20 @@ fn shift_point(p: Point, ed: Edit) Point {
 }
 
 pub fn refresh_from_buffer(self: *Self, buffer: anytype, metrics: anytype) !void {
+    try refresh_from_buffer_with_options(self, buffer, metrics, .{});
+}
+
+pub fn refresh_from_buffer_with_options(self: *Self, buffer: anytype, metrics: anytype, options: Parser.Options) !void {
     const old_tree = self.tree;
-    defer if (old_tree) |tree| tree.destroy();
 
     const State = struct {
         buffer: @TypeOf(buffer),
         metrics: @TypeOf(metrics),
-        syntax: *Self,
         result_buf: [1024]u8 = undefined,
     };
     var state: State = .{
         .buffer = buffer,
         .metrics = metrics,
-        .syntax = self,
     };
 
     const input: Input = .{
@@ -230,12 +231,16 @@ pub fn refresh_from_buffer(self: *Self, buffer: anytype, metrics: anytype) !void
         }.read,
         .encoding = .utf_8,
     };
-    self.tree = try self.parser.parse(old_tree, input);
+    self.tree = try self.parser.parseWithOptions(old_tree, input, options);
+    if (old_tree) |tree| tree.destroy();
 }
 
-pub fn refresh_from_string(self: *Self, content: [:0]const u8) !void {
+pub fn refresh_from_string(self: *Self, content: []const u8) !void {
+    try refresh_from_string_with_options(self, content, .{});
+}
+
+pub fn refresh_from_string_with_options(self: *Self, content: []const u8, options: Parser.Options) !void {
     const old_tree = self.tree;
-    defer if (old_tree) |tree| tree.destroy();
 
     const State = struct {
         content: @TypeOf(content),
@@ -253,17 +258,18 @@ pub fn refresh_from_string(self: *Self, content: [:0]const u8) !void {
                 const pos = (find_line_begin(ctx.content, position.row) orelse return "") + position.column;
                 if (pos >= ctx.content.len) return "";
                 bytes_read.* = @intCast(ctx.content.len - pos);
-                return ctx.content[pos..].ptr;
+                return @ptrCast(ctx.content[pos..].ptr);
             }
         }.read,
         .encoding = .utf_8,
     };
-    self.tree = try self.parser.parse(old_tree, input);
+    self.tree = try self.parser.parseWithOptions(old_tree, input, options);
     if (self.content) |c| self.allocator.free(c);
     self.content = null;
     const content_copy = try self.allocator.dupe(u8, content);
     self.content = content_copy;
     try self.update_injections(old_tree, content);
+    if (old_tree) |tree| tree.destroy();
 }
 
 fn update_injections(self: *Self, old_tree: ?*treez.Tree, content: []const u8) !void {
