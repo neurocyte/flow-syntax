@@ -1,13 +1,16 @@
 const file_type = @import("file_type.zig");
+const options = @import("build_options");
 const FirstLineMatch = file_type.FirstLineMatch;
 
 pub const agda = .{
+    .enabled = options.lang_agda,
     .description = "Agda",
     .extensions = .{"agda"},
     .comment = "--",
 };
 
 pub const @"asm" = .{
+    .enabled = options.lang_asm,
     .description = "Assembly (asm)",
     .icon = "",
     .extensions = .{ "s", "S", "asm", "assembly" },
@@ -17,6 +20,7 @@ pub const @"asm" = .{
 };
 
 pub const asciidoc = .{
+    .enabled = options.lang_asciidoc,
     .description = "AsciiDoc",
     .extensions = .{ "adoc", "asciidoc", "asc" },
     .comment = "//",
@@ -25,6 +29,7 @@ pub const asciidoc = .{
 };
 
 pub const asciidoc_inline = .{
+    .enabled = options.lang_asciidoc_inline,
     .description = "AsciiDoc (inline)",
     .extensions = .{},
     .comment = "//",
@@ -33,6 +38,7 @@ pub const asciidoc_inline = .{
 };
 
 pub const astro = .{
+    .enabled = options.lang_astro,
     .description = "Astro",
     .icon = "",
     .extensions = .{"astro"},
@@ -40,6 +46,7 @@ pub const astro = .{
 };
 
 pub const awk = .{
+    .enabled = options.lang_awk,
     .description = "Awk",
     .icon = "",
     .extensions = .{ "awk", "gawk" },
@@ -47,6 +54,7 @@ pub const awk = .{
 };
 
 pub const bash = .{
+    .enabled = options.lang_bash,
     .description = "Bash",
     .color = 0x3e474a,
     .icon = "󱆃",
@@ -56,6 +64,7 @@ pub const bash = .{
 };
 
 pub const bibtex = .{
+    .enabled = options.lang_bibtex,
     .description = "BibTeX",
     .color = 0xcbcb41,
     .icon = "󱉟",
@@ -64,6 +73,7 @@ pub const bibtex = .{
 };
 
 pub const c = .{
+    .enabled = options.lang_c,
     .description = "C",
     .icon = "",
     .extensions = .{"c"},
@@ -72,6 +82,7 @@ pub const c = .{
 };
 
 pub const c3 = .{
+    .enabled = options.lang_c3,
     .description = "C3",
     .color = 0x2d8efc,
     .icon = "C3",
@@ -80,6 +91,7 @@ pub const c3 = .{
 };
 
 pub const @"c-sharp" = .{
+    .enabled = options.lang_c_sharp,
     .description = "C#",
     .color = 0x68217a,
     .icon = "󰌛",
@@ -88,6 +100,7 @@ pub const @"c-sharp" = .{
 };
 
 pub const capnp = .{
+    .enabled = options.lang_capnp,
     .description = "Cap'n Proto",
     .extensions = .{"capnp"},
     .comment = "#",
@@ -96,6 +109,7 @@ pub const capnp = .{
 };
 
 pub const comment = .{
+    .enabled = options.lang_comment,
     .description = "Comment tags",
     .icon = "#",
     .extensions = .{},
@@ -104,6 +118,7 @@ pub const comment = .{
 };
 
 pub const conf = .{
+    .enabled = options.lang_conf,
     .description = "Config",
     .color = 0x000000,
     .icon = "",
@@ -114,6 +129,7 @@ pub const conf = .{
 };
 
 pub const cmake = .{
+    .enabled = options.lang_cmake,
     .description = "CMake",
     .color = 0x004078,
     .icon = "",
@@ -124,6 +140,7 @@ pub const cmake = .{
 };
 
 pub const cpp = .{
+    .enabled = options.lang_cpp,
     .description = "C++",
     .color = 0x9c033a,
     .icon = "",
@@ -137,6 +154,7 @@ pub const cpp = .{
 };
 
 pub const csproj = .{
+    .enabled = options.lang_csproj,
     .description = "C# Project",
     .color = 0x68217a,
     .icon = "󰌛",
@@ -147,6 +165,7 @@ pub const csproj = .{
 };
 
 pub const css = .{
+    .enabled = options.lang_css,
     .description = "CSS",
     .color = 0x3d8fc6,
     .icon = "󰌜",
@@ -155,6 +174,7 @@ pub const css = .{
 };
 
 pub const d = .{
+    .enabled = options.lang_d,
     .description = "D",
     .color = 0xF54927,
     .icon = "",
@@ -165,6 +185,7 @@ pub const d = .{
 };
 
 pub const devicetree = .{
+    .enabled = options.lang_devicetree,
     .description = "Device Tree",
     .extensions = .{ "dts", "dtsi", "dtso", "overlay" },
     .comment = "//",
@@ -173,6 +194,7 @@ pub const devicetree = .{
 };
 
 pub const diff = .{
+    .enabled = options.lang_diff,
     .description = "Diff",
     .extensions = .{ "diff", "patch", "rej" },
     .comment = "#",
@@ -180,6 +202,7 @@ pub const diff = .{
 };
 
 pub const dockerfile = .{
+    .enabled = options.lang_dockerfile,
     .description = "Docker",
     .color = 0x019bc6,
     .icon = "",
@@ -188,6 +211,7 @@ pub const dockerfile = .{
 };
 
 pub const dot = .{
+    .enabled = options.lang_dot,
     .description = "Graphviz DOT",
     .color = 0x30638e,
     .icon = "󱁉",
@@ -198,6 +222,7 @@ pub const dot = .{
 };
 
 pub const dtd = .{
+    .enabled = options.lang_dtd,
     .description = "DTD",
     .icon = "󰗀",
     .extensions = .{"dtd"},
@@ -206,6 +231,7 @@ pub const dtd = .{
 };
 
 pub const elixir = .{
+    .enabled = options.lang_elixir,
     .description = "Elixir",
     .color = 0x4e2a8e,
     .icon = "",
@@ -216,6 +242,7 @@ pub const elixir = .{
 };
 
 pub const elm = .{
+    .enabled = options.lang_elm,
     .description = "Elm",
     .color = 0x0e76ad,
     .icon = "",
@@ -225,6 +252,7 @@ pub const elm = .{
 };
 
 pub const fish = .{
+    .enabled = options.lang_fish,
     .description = "Fish",
     .extensions = .{"fish"},
     .comment = "#",
@@ -233,6 +261,7 @@ pub const fish = .{
 };
 
 pub const @"flow-script" = .{
+    .enabled = options.lang_flow_script,
     .description = "Flow Control script",
     .icon = "󰯂",
     .extensions = .{"flow"},
@@ -242,6 +271,7 @@ pub const @"flow-script" = .{
 };
 
 pub const fortran = .{
+    .enabled = options.lang_fortran,
     .description = "Fortran",
     .color = 0x734f96,
     .icon = "",
@@ -252,6 +282,7 @@ pub const fortran = .{
 };
 
 pub const fsharp = .{
+    .enabled = options.lang_fsharp,
     .description = "F#",
     .color = 0x378bba,
     .icon = "",
@@ -260,6 +291,7 @@ pub const fsharp = .{
 };
 
 pub const gdscript = .{
+    .enabled = options.lang_gdscript,
     .description = "GDScript",
     .color = 0x447da9,
     .icon = "",
@@ -270,6 +302,7 @@ pub const gdscript = .{
 };
 
 pub const gdshader = .{
+    .enabled = options.lang_gdshader,
     .description = "Godot Shader",
     .color = 0x447da9,
     .icon = "",
@@ -280,6 +313,7 @@ pub const gdshader = .{
 };
 
 pub const @"git-rebase" = .{
+    .enabled = options.lang_git_rebase,
     .description = "Git (rebase)",
     .color = 0xf34f29,
     .icon = "",
@@ -288,6 +322,7 @@ pub const @"git-rebase" = .{
 };
 
 pub const gitcommit = .{
+    .enabled = options.lang_gitcommit,
     .description = "Git (commit)",
     .color = 0xf34f29,
     .icon = "",
@@ -297,6 +332,7 @@ pub const gitcommit = .{
 };
 
 pub const gleam = .{
+    .enabled = options.lang_gleam,
     .description = "Gleam",
     .color = 0xffaff3,
     .icon = "󰦥",
@@ -305,6 +341,7 @@ pub const gleam = .{
 };
 
 pub const glsl = .{
+    .enabled = options.lang_glsl,
     .description = "glsl",
     .icon = "",
     .extensions = .{"glsl"},
@@ -314,6 +351,7 @@ pub const glsl = .{
 };
 
 pub const go = .{
+    .enabled = options.lang_go,
     .description = "Go",
     .color = 0x00acd7,
     .icon = "󰟓",
@@ -322,6 +360,7 @@ pub const go = .{
 };
 
 pub const @"godot-resource" = .{
+    .enabled = options.lang_godot_resource,
     .description = "Godot Resource",
     .color = 0x447da9,
     .icon = "",
@@ -332,12 +371,14 @@ pub const @"godot-resource" = .{
 };
 
 pub const hare = .{
+    .enabled = options.lang_hare,
     .description = "Hare",
     .extensions = .{"ha"},
     .comment = "//",
 };
 
 pub const haskell = .{
+    .enabled = options.lang_haskell,
     .description = "Haskell",
     .color = 0x5E5185,
     .icon = "󰲒",
@@ -346,6 +387,7 @@ pub const haskell = .{
 };
 
 pub const hcl = .{
+    .enabled = options.lang_hcl,
     .description = "Terraform/HCL",
     .color = 0x8956c4,
     .icon = "",
@@ -356,6 +398,7 @@ pub const hcl = .{
 };
 
 pub const heex = .{
+    .enabled = options.lang_heex,
     .description = "HEEx",
     .color = 0x4e2a8e,
     .icon = "",
@@ -366,6 +409,7 @@ pub const heex = .{
 };
 
 pub const html = .{
+    .enabled = options.lang_html,
     .description = "HTML",
     .color = 0xe54d26,
     .icon = "󰌝",
@@ -375,6 +419,7 @@ pub const html = .{
 };
 
 pub const superhtml = .{
+    .enabled = options.lang_superhtml,
     .description = "SuperHTML",
     .color = 0xe54d26,
     .icon = "󰌝",
@@ -385,6 +430,7 @@ pub const superhtml = .{
 };
 
 pub const hurl = .{
+    .enabled = options.lang_hurl,
     .description = "Hurl",
     .color = 0xff0087,
     .icon = "",
@@ -395,6 +441,7 @@ pub const hurl = .{
 };
 
 pub const idris = .{
+    .enabled = options.lang_idris,
     .description = "Idris",
     .color = 0xb30000,
     .extensions = .{"idr"},
@@ -404,6 +451,7 @@ pub const idris = .{
 };
 
 pub const ink = .{
+    .enabled = options.lang_ink,
     .description = "Ink",
     .icon = "i",
     .extensions = .{"ink"},
@@ -411,6 +459,7 @@ pub const ink = .{
 };
 
 pub const java = .{
+    .enabled = options.lang_java,
     .description = "Java",
     .color = 0xEA2D2E,
     .icon = "",
@@ -419,6 +468,7 @@ pub const java = .{
 };
 
 pub const javascript = .{
+    .enabled = options.lang_javascript,
     .description = "JavaScript",
     .color = 0xf0db4f,
     .icon = "󰌞",
@@ -428,6 +478,7 @@ pub const javascript = .{
 };
 
 pub const jsdoc = .{
+    .enabled = options.lang_jsdoc,
     .description = "JSDoc",
     .color = 0xf0db4f,
     .icon = "󰌞",
@@ -436,12 +487,14 @@ pub const jsdoc = .{
 };
 
 pub const json = .{
+    .enabled = options.lang_json,
     .description = "JSON",
     .extensions = .{"json"},
     .comment = "//",
 };
 
 pub const julia = .{
+    .enabled = options.lang_julia,
     .description = "Julia",
     .color = 0x4D64AE,
     .icon = "",
@@ -450,6 +503,7 @@ pub const julia = .{
 };
 
 pub const just = .{
+    .enabled = options.lang_just,
     .description = "Just",
     .color = 0x6d8086,
     .icon = "",
@@ -460,6 +514,7 @@ pub const just = .{
 };
 
 pub const kdl = .{
+    .enabled = options.lang_kdl,
     .description = "KDL",
     .color = 0x000000,
     .icon = "",
@@ -468,6 +523,7 @@ pub const kdl = .{
 };
 
 pub const kotlin = .{
+    .enabled = options.lang_kotlin,
     .description = "Kotlin",
     .color = 0x664ACC,
     .icon = "",
@@ -477,6 +533,7 @@ pub const kotlin = .{
 };
 
 pub const latex = .{
+    .enabled = options.lang_latex,
     .description = "LaTeX",
     .color = 0x008080,
     .icon = "",
@@ -487,6 +544,7 @@ pub const latex = .{
 };
 
 pub const commonlisp = .{
+    .enabled = options.lang_commonlisp,
     .description = "Lisp",
     .color = 0xFFFFFF,
     .icon = "",
@@ -497,6 +555,7 @@ pub const commonlisp = .{
 };
 
 pub const llvm = .{
+    .enabled = options.lang_llvm,
     .description = "Llvm",
     .icon = "",
     .extensions = .{ "llvm", "ll" },
@@ -506,6 +565,7 @@ pub const llvm = .{
 };
 
 pub const lua = .{
+    .enabled = options.lang_lua,
     .description = "Lua",
     .color = 0x02027d,
     .icon = "󰢱",
@@ -516,6 +576,7 @@ pub const lua = .{
 };
 
 pub const mail = .{
+    .enabled = options.lang_mail,
     .description = "E-Mail",
     .icon = "󰇮",
     .extensions = .{ "eml", "mbox" },
@@ -524,12 +585,14 @@ pub const mail = .{
 };
 
 pub const make = .{
+    .enabled = options.lang_make,
     .description = "Make",
     .extensions = .{ "makefile", "Makefile", "MAKEFILE", "GNUmakefile", "mk", "mak", "dsp" },
     .comment = "#",
 };
 
 pub const markdown = .{
+    .enabled = options.lang_markdown,
     .description = "Markdown",
     .color = 0x000000,
     .icon = "󰍔",
@@ -540,6 +603,7 @@ pub const markdown = .{
 };
 
 pub const @"markdown-inline" = .{
+    .enabled = options.lang_markdown_inline,
     .description = "Markdown (inline)",
     .color = 0x000000,
     .icon = "󰍔",
@@ -550,6 +614,7 @@ pub const @"markdown-inline" = .{
 };
 
 pub const mojo = .{
+    .enabled = options.lang_mojo,
     .description = "Mojo",
     .color = 0xff4c1f,
     .icon = "",
@@ -559,6 +624,7 @@ pub const mojo = .{
 };
 
 pub const nasm = .{
+    .enabled = options.lang_nasm,
     .description = "Assembly (nasm)",
     .icon = "",
     .extensions = .{"nasm"},
@@ -567,6 +633,7 @@ pub const nasm = .{
 };
 
 pub const nickel = .{
+    .enabled = options.lang_nickel,
     .description = "Nickel",
     .color = 0xe1c3fd,
     .icon = "",
@@ -576,6 +643,7 @@ pub const nickel = .{
 };
 
 pub const nim = .{
+    .enabled = options.lang_nim,
     .description = "Nim",
     .color = 0xffe953,
     .icon = "",
@@ -584,6 +652,7 @@ pub const nim = .{
 };
 
 pub const nimble = .{
+    .enabled = options.lang_nimble,
     .description = "Nimble (nim)",
     .color = 0xffe953,
     .icon = "",
@@ -594,12 +663,14 @@ pub const nimble = .{
 };
 
 pub const ninja = .{
+    .enabled = options.lang_ninja,
     .description = "Ninja",
     .extensions = .{"ninja"},
     .comment = "#",
 };
 
 pub const nix = .{
+    .enabled = options.lang_nix,
     .description = "Nix",
     .color = 0x5277C3,
     .icon = "󱄅",
@@ -609,6 +680,7 @@ pub const nix = .{
 };
 
 pub const nu = .{
+    .enabled = options.lang_nu,
     .description = "Nushell",
     .color = 0x3AA675,
     .icon = ">",
@@ -619,6 +691,7 @@ pub const nu = .{
 };
 
 pub const objc = .{
+    .enabled = options.lang_objc,
     .description = "Objective-C",
     .color = 0xE95325,
     .icon = "",
@@ -632,6 +705,7 @@ pub const objc = .{
 };
 
 pub const ocaml = .{
+    .enabled = options.lang_ocaml,
     .description = "OCaml",
     .color = 0xF18803,
     .icon = "",
@@ -640,6 +714,7 @@ pub const ocaml = .{
 };
 
 pub const odin = .{
+    .enabled = options.lang_odin,
     .description = "Odin",
     .extensions = .{"odin"},
     .comment = "//",
@@ -647,6 +722,7 @@ pub const odin = .{
 };
 
 pub const openscad = .{
+    .enabled = options.lang_openscad,
     .description = "OpenSCAD",
     .color = 0x000000,
     .icon = "󰻫",
@@ -656,6 +732,7 @@ pub const openscad = .{
 };
 
 pub const org = .{
+    .enabled = options.lang_org,
     .description = "Org Mode",
     .icon = "",
     .extensions = .{"org"},
@@ -663,6 +740,7 @@ pub const org = .{
 };
 
 pub const pascal = .{
+    .enabled = options.lang_pascal,
     .description = "Pascal",
     .extensions = .{ "pas", "pp", "dpr", "lpr", "dpk" },
     .comment = "//",
@@ -671,6 +749,7 @@ pub const pascal = .{
 };
 
 pub const perl = .{
+    .enabled = options.lang_perl,
     .description = "Perl",
     .color = 0x005c81,
     .icon = "",
@@ -680,6 +759,7 @@ pub const perl = .{
 };
 
 pub const php = .{
+    .enabled = options.lang_php,
     .description = "PHP",
     .color = 0x6181b6,
     .icon = "󰌟",
@@ -689,6 +769,7 @@ pub const php = .{
 };
 
 pub const po = .{
+    .enabled = options.lang_po,
     .description = "Gettext (po)",
     .icon = "",
     .extensions = .{"po"},
@@ -697,6 +778,7 @@ pub const po = .{
 };
 
 pub const powershell = .{
+    .enabled = options.lang_powershell,
     .description = "PowerShell",
     .color = 0x0873c5,
     .icon = "",
@@ -705,6 +787,7 @@ pub const powershell = .{
 };
 
 pub const prolog = .{
+    .enabled = options.lang_prolog,
     .description = "Prolog",
     .color = 0xe4b854,
     .icon = "",
@@ -714,6 +797,7 @@ pub const prolog = .{
 };
 
 pub const props = .{
+    .enabled = options.lang_props,
     .description = "MSBuild Properties",
     .icon = "",
     .extensions = .{"Directory.Build.props"},
@@ -723,12 +807,14 @@ pub const props = .{
 };
 
 pub const proto = .{
+    .enabled = options.lang_proto,
     .description = "protobuf (proto)",
     .extensions = .{"proto"},
     .comment = "//",
 };
 
 pub const purescript = .{
+    .enabled = options.lang_purescript,
     .description = "PureScript",
     .color = 0x14161a,
     .icon = "",
@@ -738,6 +824,7 @@ pub const purescript = .{
 };
 
 pub const python = .{
+    .enabled = options.lang_python,
     .description = "Python",
     .color = 0xffd845,
     .icon = "󰌠",
@@ -747,12 +834,14 @@ pub const python = .{
 };
 
 pub const regex = .{
+    .enabled = options.lang_regex,
     .description = "Regular expression",
     .extensions = .{},
     .comment = "#",
 };
 
 pub const roc = .{
+    .enabled = options.lang_roc,
     .description = "Roc",
     .color = 0x7c38f5,
     .extensions = .{"roc"},
@@ -761,6 +850,7 @@ pub const roc = .{
 };
 
 pub const rpmbash = .{
+    .enabled = options.lang_rpmbash,
     .description = "RPM spec (bash)",
     .color = 0xff0000,
     .icon = "󱄛",
@@ -770,6 +860,7 @@ pub const rpmbash = .{
 };
 
 pub const rpmspec = .{
+    .enabled = options.lang_rpmspec,
     .description = "RPM spec",
     .color = 0xff0000,
     .icon = "󱄛",
@@ -780,6 +871,7 @@ pub const rpmspec = .{
 };
 
 pub const rst = .{
+    .enabled = options.lang_rst,
     .description = "reStructuredText",
     .extensions = .{"rst"},
     .comment = "..",
@@ -788,6 +880,7 @@ pub const rst = .{
 };
 
 pub const ruby = .{
+    .enabled = options.lang_ruby,
     .description = "Ruby",
     .color = 0xd91404,
     .icon = "󰴭",
@@ -796,6 +889,7 @@ pub const ruby = .{
 };
 
 pub const rust = .{
+    .enabled = options.lang_rust,
     .description = "Rust",
     .color = 0x000000,
     .icon = "󱘗",
@@ -806,6 +900,7 @@ pub const rust = .{
 };
 
 pub const query = .{
+    .enabled = options.lang_query,
     .description = "Query (tree-sitter)",
     .extensions = .{"scm"},
     .comment = ";",
@@ -814,12 +909,16 @@ pub const query = .{
 };
 
 pub const scheme = .{
+    .enabled = options.lang_scheme,
     .description = "Scheme",
     .extensions = .{ "scm", "ss", "scheme" },
     .comment = ";",
 };
 
+// pub const scala = .{};
+
 pub const scss = .{
+    .enabled = options.lang_scss,
     .description = "SCSS",
     .color = 0xc6538c,
     .icon = "",
@@ -832,6 +931,7 @@ pub const scss = .{
 };
 
 pub const sql = .{
+    .enabled = options.lang_sql,
     .description = "SQL",
     .icon = "󰆼",
     .extensions = .{"sql"},
@@ -839,12 +939,14 @@ pub const sql = .{
 };
 
 pub const @"ssh-config" = .{
+    .enabled = options.lang_ssh_config,
     .description = "SSH config",
     .extensions = .{".ssh/config"},
     .comment = "#",
 };
 
 pub const supermd = .{
+    .enabled = options.lang_supermd,
     .description = "SuperMD",
     .color = 0xf7a41d,
     .icon = "󰍔",
@@ -855,6 +957,7 @@ pub const supermd = .{
 };
 
 pub const supermd_inline = .{
+    .enabled = options.lang_supermd_inline,
     .description = "SuperMD (inline)",
     .color = 0xf7a41d,
     .icon = "󰍔",
@@ -865,6 +968,7 @@ pub const supermd_inline = .{
 };
 
 pub const svelte = .{
+    .enabled = options.lang_svelte,
     .description = "Svelte",
     .color = 0xff3e00,
     .icon = "",
@@ -882,6 +986,7 @@ pub const svelte = .{
 };
 
 pub const svg = .{
+    .enabled = options.lang_svg,
     .description = "SVG",
     .color = 0xffb13b,
     .icon = "󰜡",
@@ -892,6 +997,7 @@ pub const svg = .{
 };
 
 pub const swift = .{
+    .enabled = options.lang_swift,
     .description = "Swift",
     .color = 0xf05138,
     .icon = "󰛥",
@@ -900,6 +1006,7 @@ pub const swift = .{
 };
 
 pub const systemverilog = .{
+    .enabled = options.lang_systemverilog,
     .description = "SystemVerilog",
     .extensions = .{ "sv", "svh", "v", "vh" },
     .comment = "//",
@@ -908,6 +1015,7 @@ pub const systemverilog = .{
 };
 
 pub const thrift = .{
+    .enabled = options.lang_thrift,
     .description = "Thrift",
     .extensions = .{"thrift"},
     .comment = "//",
@@ -916,6 +1024,7 @@ pub const thrift = .{
 };
 
 pub const toml = .{
+    .enabled = options.lang_toml,
     .description = "TOML",
     .extensions = .{ "toml", "ini" },
     .comment = "#",
@@ -924,6 +1033,7 @@ pub const toml = .{
 };
 
 pub const tsx = .{
+    .enabled = options.lang_tsx,
     .description = "TypeScript (TSX)",
     .color = 0x1354bf,
     .icon = "",
@@ -938,6 +1048,7 @@ pub const tsx = .{
 };
 
 pub const typescript = .{
+    .enabled = options.lang_typescript,
     .description = "TypeScript",
     .color = 0x007acc,
     .icon = "󰛦",
@@ -951,6 +1062,7 @@ pub const typescript = .{
 };
 
 pub const typst = .{
+    .enabled = options.lang_typst,
     .description = "Typst",
     .color = 0x23b6bc,
     .icon = "t",
@@ -961,6 +1073,7 @@ pub const typst = .{
 };
 
 pub const unison = .{
+    .enabled = options.lang_unison,
     .description = "Unison",
     .icon = "U",
     .extensions = .{"u"},
@@ -970,12 +1083,14 @@ pub const unison = .{
 };
 
 pub const uxntal = .{
+    .enabled = options.lang_uxntal,
     .description = "Uxntal",
     .extensions = .{"tal"},
     .comment = "(",
 };
 
 pub const v = .{
+    .enabled = options.lang_v,
     .description = "V",
     .color = 0x5d86be,
     .icon = "V",
@@ -986,6 +1101,7 @@ pub const v = .{
 };
 
 pub const vim = .{
+    .enabled = options.lang_vim,
     .description = "Vimscript",
     .color = 0x007f00,
     .icon = "",
@@ -996,6 +1112,7 @@ pub const vim = .{
 };
 
 pub const vue = .{
+    .enabled = options.lang_vue,
     .description = "Vue",
     .color = 0x44b782,
     .icon = "",
@@ -1012,6 +1129,7 @@ pub const vue = .{
 };
 
 pub const wat = .{
+    .enabled = options.lang_wat,
     .description = "WebAssembly Text Format",
     .color = 0x654ff0,
     .icon = "",
@@ -1020,6 +1138,7 @@ pub const wat = .{
 };
 
 pub const wgsl = .{
+    .enabled = options.lang_wgsl,
     .description = "WGSL",
     .color = 0x005a9c,
     .icon = "",
@@ -1030,6 +1149,7 @@ pub const wgsl = .{
 };
 
 pub const wikitext = .{
+    .enabled = options.lang_wikitext,
     .description = "MediaWiki",
     .icon = "󰖬",
     .extensions = .{ "wikitext", "mediawiki", "wikimedia" },
@@ -1038,6 +1158,7 @@ pub const wikitext = .{
 };
 
 pub const xml = .{
+    .enabled = options.lang_xml,
     .description = "XML",
     .icon = "󰗀",
     .extensions = .{"xml"},
@@ -1048,6 +1169,7 @@ pub const xml = .{
 };
 
 pub const yaml = .{
+    .enabled = options.lang_yaml,
     .description = "YAML",
     .color = 0x000000,
     .icon = "",
@@ -1057,6 +1179,7 @@ pub const yaml = .{
 };
 
 pub const zig = .{
+    .enabled = options.lang_zig,
     .description = "Zig",
     .color = 0xf7a41d,
     .icon = "",
@@ -1066,6 +1189,7 @@ pub const zig = .{
 };
 
 pub const ziggy = .{
+    .enabled = options.lang_ziggy,
     .description = "Ziggy",
     .color = 0xf7a41d,
     .icon = "",
@@ -1075,6 +1199,7 @@ pub const ziggy = .{
 };
 
 pub const @"ziggy-schema" = .{
+    .enabled = options.lang_ziggy_schema,
     .description = "Ziggy (schema)",
     .color = 0xf7a41d,
     .icon = "",

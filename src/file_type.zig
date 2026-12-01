@@ -109,24 +109,28 @@ fn load_file_types(comptime Namespace: type) []const ListEntry {
     comptime switch (@typeInfo(Namespace)) {
         .@"struct" => |info| {
             var count = 0;
-            count += info.decl_names.len;
+            for (info.decl_names) |lang| {
+                const args = @field(Namespace, lang);
+                if (args.enabled) count += 1;
+            }
             var construct_types: [count]ListEntry = undefined;
             var i = 0;
             @setEvalBranchQuota(2000);
-            for (info.decl_names) |decl_name| {
-                const lang = decl_name;
+            for (info.decl_names) |lang| {
                 const args = @field(Namespace, lang);
-                construct_types[i] = .{ lang, .{
-                    .color = if (@hasField(@TypeOf(args), "color")) args.color else 0xffffff,
-                    .icon = if (@hasField(@TypeOf(args), "icon")) args.icon else "󱀫",
-                    .name = lang,
-                    .description = args.description,
-                    .lang_fn = if (@hasField(@TypeOf(args), "parser")) args.parser else get_parser(lang),
-                    .extensions = vec(args.extensions),
-                    .comment = args.comment,
-                    .first_line_matches = if (@hasField(@TypeOf(args), "first_line_matches")) args.first_line_matches else null,
-                } };
-                i += 1;
+                if (args.enabled) {
+                    construct_types[i] = .{ lang, .{
+                        .color = if (@hasField(@TypeOf(args), "color")) args.color else 0xffffff,
+                        .icon = if (@hasField(@TypeOf(args), "icon")) args.icon else "󱀫",
+                        .name = lang,
+                        .description = args.description,
+                        .lang_fn = if (@hasField(@TypeOf(args), "parser")) args.parser else get_parser(lang),
+                        .extensions = vec(args.extensions),
+                        .comment = args.comment,
+                        .first_line_matches = if (@hasField(@TypeOf(args), "first_line_matches")) args.first_line_matches else null,
+                    } };
+                    i += 1;
+                }
             }
             const types = construct_types;
             return &types;

@@ -118,29 +118,34 @@ fn load_file_types(comptime Namespace: type) []const FileType {
     comptime switch (@typeInfo(Namespace)) {
         .@"struct" => |info| {
             var count = 0;
-            count += info.decl_names.len;
+            for (info.decl_names) |lang| {
+                const args = @field(Namespace, lang);
+                if (args.enabled) count += 1;
+            }
             var construct_types: [count]FileType = undefined;
             var i = 0;
-            for (info.decl_names) |decl_name| {
-                const lang = decl_name;
+            @setEvalBranchQuota(2000);
+            for (info.decl_names) |lang| {
                 const args = @field(Namespace, lang);
-                construct_types[i] = .{
-                    .name = lang,
-                    .lang_fn = if (@hasField(@TypeOf(args), "parser")) args.parser else get_parser(lang),
-                    .highlights = if (@hasField(@TypeOf(args), "highlights"))
-                        @embedFile(args.highlights)
-                    else if (@hasField(@TypeOf(args), "highlights_list"))
-                        embed_list(args.highlights_list)
-                    else
-                        @embedFile("tree-sitter-" ++ lang ++ "/queries/highlights.scm"),
-                    .injections = if (@hasField(@TypeOf(args), "injections"))
-                        @embedFile(args.injections)
-                    else if (@hasField(@TypeOf(args), "injections_list"))
-                        embed_list(args.injections_list)
-                    else
-                        null,
-                };
-                i += 1;
+                if (args.enabled) {
+                    construct_types[i] = .{
+                        .name = lang,
+                        .lang_fn = if (@hasField(@TypeOf(args), "parser")) args.parser else get_parser(lang),
+                        .highlights = if (@hasField(@TypeOf(args), "highlights"))
+                            @embedFile(args.highlights)
+                        else if (@hasField(@TypeOf(args), "highlights_list"))
+                            embed_list(args.highlights_list)
+                        else
+                            @embedFile("tree-sitter-" ++ lang ++ "/queries/highlights.scm"),
+                        .injections = if (@hasField(@TypeOf(args), "injections"))
+                            @embedFile(args.injections)
+                        else if (@hasField(@TypeOf(args), "injections_list"))
+                            embed_list(args.injections_list)
+                        else
+                            null,
+                    };
+                    i += 1;
+                }
             }
             const types = construct_types;
             return &types;
