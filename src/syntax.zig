@@ -857,32 +857,33 @@ fn match_applies(
 
 pub fn render(self: *Self, ctx: anytype, comptime cb: CallBack(@TypeOf(ctx)), comptime validator: Validator(@TypeOf(ctx)), range: ?Range, max_injection_depth: u8) !void {
     try self.render_highlights_only(ctx, cb, validator, range);
-    if (max_injection_depth == 0 or self.content == null) return;
 
-    // Wrap the context to translate local ranges to document coordinates
-    const InjCtx = struct {
+    // Translates injected ranges to document coordinates
+    const Layer = struct {
         parent_ctx: @TypeOf(ctx),
-        offset: Offset,
-        depth: u8,
+        offset: Offset = .{},
+        bias: u32 = 0,
 
-        fn translated_cb(
-            self_: *const @This(),
-            child_sel: Range,
-            scope: []const u8,
-            id: u32,
-            capture_idx: usize,
-            priority: i32,
-            pattern_index: u32,
-            node: *const Node,
-        ) error{Stop}!void {
-            const bias = @as(u32, self_.depth) * injection_pattern_bias;
-            try cb(self_.parent_ctx, self_.offset.apply(child_sel), scope, id, capture_idx, priority, pattern_index +| bias, node);
+        fn translated_cb(l: *@This(), child_sel: Range, scope: []const u8, id: u32, capture_idx: usize, priority: i32, pattern_index: u32, node: *const Node) error{Stop}!void {
+            try cb(l.parent_ctx, l.offset.apply(child_sel), scope, id, capture_idx, priority, pattern_index +| l.bias, node);
         }
 
-        fn translated_validator(self_: *const @This(), predicates: cbor.Raw) bool {
-            return validator(self_.parent_ctx, predicates);
+        fn translated_validator(l: *@This(), predicates: cbor.Raw) bool {
+            return validator(l.parent_ctx, predicates);
+        }
+
+        fn visit(l: *@This(), child: *Self, offset: Offset, child_range: ?Range, depth: u8) !void {
+            l.offset = offset;
+            l.bias = @as(u32, depth) * injection_pattern_bias;
+            try child.render_highlights_only(l, translated_cb, translated_validator, child_range);
         }
     };
+    var layer: Layer = .{ .parent_ctx = ctx };
+    try self.walk_injections(range, max_injection_depth, &layer);
+}
+
+fn walk_injections(self: *Self, range: ?Range, max_injection_depth: u8, visitor: anytype) !void {
+    if (max_injection_depth == 0 or self.content == null) return;
 
     const Pending = struct {
         syntax: *Self,
@@ -909,8 +910,7 @@ pub fn render(self: *Self, ctx: anytype, comptime cb: CallBack(@TypeOf(ctx)), co
         } else null;
         const child_offset = host.offset.compose(inj.start_point, inj.start_byte);
 
-        var inj_ctx: InjCtx = .{ .parent_ctx = ctx, .offset = child_offset, .depth = host.depth };
-        try child.render_highlights_only(&inj_ctx, InjCtx.translated_cb, InjCtx.translated_validator, child_range);
+        try visitor.visit(child, child_offset, child_range, host.depth);
 
         if (host.depth >= max_injection_depth) continue;
         if (child.injections_state == .pending) try child.refresh_injections(child.content orelse "");
@@ -1006,29 +1006,127 @@ fn render_highlights_only(self: *const Self, ctx: anytype, comptime cb: CallBack
     }
 }
 
-pub fn highlights_at_point(self: *const Self, ctx: anytype, comptime cb: CallBack(@TypeOf(ctx)), comptime validator: Validator(@TypeOf(ctx)), point: Point) bool {
-    const cursor = Query.Cursor.create() catch return false;
-    defer cursor.destroy();
-    const tree = self.tree orelse return false;
-    cursor.execute(self.query, tree.getRootNode());
-    cursor.setPointRange(.{ .row = point.row, .column = 0 }, .{ .row = point.row + 1, .column = 0 });
-    var found_highlight = false;
-    while (cursor.nextMatch()) |match| {
-        if (!(self.match_applies(ctx, validator, match) catch true)) continue;
-        const priority = get_pattern_priority(self.query, match.pattern_index);
-        for (match.captures()) |capture| {
-            const range = capture.node.getRange();
-            const start = range.start_point;
-            const end = range.end_point;
-            const scope = self.query.getCaptureNameForId(capture.id);
-            if (start.row == point.row and start.column <= point.column and point.column < end.column) {
-                cb(ctx, range, scope, capture.id, 0, priority, match.pattern_index, &capture.node) catch return found_highlight;
-                found_highlight = true;
-            }
-            break;
-        }
+pub const LocatedNode = struct {
+    node: Node,
+    offset: Offset = .{},
+
+    pub fn range(self: LocatedNode) Range {
+        return self.offset.apply(self.node.getRange());
     }
-    return found_highlight;
+
+    pub fn parent(self: LocatedNode) ?LocatedNode {
+        const node = self.node.getParent();
+        return if (node.isNull()) null else .{ .node = node, .offset = self.offset };
+    }
+};
+
+fn AtPointCallBack(comptime T: type) type {
+    return fn (
+        ctx: T,
+        scope: []const u8,
+        id: u32,
+        priority: i32,
+        pattern_index: u32,
+        node: LocatedNode,
+    ) error{Stop}!void;
+}
+
+pub fn highlights_at_point(
+    self: *Self,
+    ctx: anytype,
+    comptime cb: AtPointCallBack(@TypeOf(ctx)),
+    comptime validator: Validator(@TypeOf(ctx)),
+    point: Point,
+    max_injection_depth: u8,
+) bool {
+    const Layer = struct {
+        parent_ctx: @TypeOf(ctx),
+        point: Point,
+        offset: Offset = .{},
+        bias: u32 = 0,
+        found: bool = false,
+
+        fn filter_cb(
+            l: *@This(),
+            sel: Range,
+            scope: []const u8,
+            id: u32,
+            capture_idx: usize,
+            priority: i32,
+            pattern_index: u32,
+            node: *const Node,
+        ) error{Stop}!void {
+            if (capture_idx > 0 or !range_contains(l.offset.apply(sel), l.point)) return;
+            try cb(
+                l.parent_ctx,
+                scope,
+                id,
+                priority,
+                pattern_index +| l.bias,
+                .{ .node = node.*, .offset = l.offset },
+            );
+            l.found = true;
+        }
+
+        fn filter_validator(l: *@This(), predicates: cbor.Raw) bool {
+            return validator(l.parent_ctx, predicates);
+        }
+
+        fn visit(l: *@This(), child: *Self, offset: Offset, child_range: ?Range, depth: u8) !void {
+            l.offset = offset;
+            l.bias = @as(u32, depth) * injection_pattern_bias;
+            try child.render_highlights_only(l, filter_cb, filter_validator, child_range);
+        }
+    };
+    var layer: Layer = .{ .parent_ctx = ctx, .point = point };
+    const range = row_range(point.row);
+    self.render_highlights_only(&layer, Layer.filter_cb, Layer.filter_validator, range) catch return layer.found;
+    self.walk_injections(range, max_injection_depth, &layer) catch {};
+    return layer.found;
+}
+
+pub fn node_at_point(self: *Self, point: Point, max_injection_depth: u8) error{Stop}!LocatedNode {
+    const Deepest = struct {
+        point: Point,
+        result: LocatedNode,
+        depth: u8 = 0,
+
+        fn visit(d: *@This(), child: *Self, offset: Offset, _: ?Range, depth: u8) !void {
+            if (depth <= d.depth) return;
+            const tree = child.tree orelse return;
+            const root = tree.getRootNode();
+            if (!range_contains(offset.apply(root.getRange()), d.point)) return;
+            const local = offset.unapply_point(d.point);
+            const node = treez.Node.externs.ts_node_descendant_for_point_range(root, local, local);
+            if (node.isNull()) return;
+            d.result = .{ .node = node, .offset = offset };
+            d.depth = depth;
+        }
+    };
+    var deepest: Deepest = .{
+        .point = point,
+        .result = .{ .node = try self.node_at_point_range(.{ .start_point = point, .end_point = point, .start_byte = 0, .end_byte = 0 }) },
+    };
+    self.walk_injections(row_range(point.row), max_injection_depth, &deepest) catch {};
+    if (deepest.result.node.isNull()) return error.Stop;
+    return deepest.result;
+}
+
+fn row_range(row: u32) Range {
+    return .{
+        .start_point = .{ .row = row, .column = 0 },
+        .end_point = .{ .row = row + 1, .column = 0 },
+        .start_byte = 0,
+        .end_byte = 0,
+    };
+}
+
+fn range_contains(r: Range, p: Point) bool {
+    const s = r.start_point;
+    const e = r.end_point;
+    const after_start = p.row > s.row or (p.row == s.row and p.column >= s.column);
+    const before_end = p.row < e.row or (p.row == e.row and p.column < e.column);
+    return after_start and before_end;
 }
 
 pub fn node_at_point_range(self: *const Self, range: Range) error{Stop}!treez.Node {
@@ -1547,6 +1645,51 @@ test "markdown nested in markdown stops at the limit" {
         try std.testing.expectEqual(0, test_capture_depths(captures, "keyword.import", start, end));
         try std.testing.expectEqual(2, max_test_depth(captures));
     }
+}
+
+test "point lookups see injected markdown inline on a continuation line" {
+    if (!build_options.use_tree_sitter) return error.SkipZigTest;
+    const io = std.testing.io;
+    const gpa = std.testing.allocator;
+    const query_cache = try QueryCache.create(io, gpa, .{});
+    defer query_cache.deinit();
+    const syn = try create_file_type_static(gpa, "markdown", query_cache);
+    defer syn.destroy();
+    try syn.refresh_full(
+        \\# Title
+        \\
+        \\1. first line of an item
+        \\   then `code` here
+        \\
+    );
+
+    const Collector = struct {
+        allocator: std.mem.Allocator,
+        list: std.ArrayList(struct { scope: []const u8, depth: u32, range: Range }) = .empty,
+
+        fn cb(self: *@This(), scope: []const u8, _: u32, _: i32, pattern_index: u32, node: LocatedNode) error{Stop}!void {
+            self.list.append(self.allocator, .{ .scope = scope, .depth = pattern_index / injection_pattern_bias, .range = node.range() }) catch return error.Stop;
+        }
+    };
+    const point: Point = .{ .row = 3, .column = 9 };
+
+    var collector: Collector = .{ .allocator = gpa };
+    defer collector.list.deinit(gpa);
+    try std.testing.expect(syn.highlights_at_point(&collector, Collector.cb, SimpleNonRegex(*Collector), point, 1));
+    var literal: ?Range = null;
+    for (collector.list.items) |c| if (std.mem.eql(u8, c.scope, "text.literal") and c.depth == 1) {
+        literal = c.range;
+    };
+    try std.testing.expectEqual(Point{ .row = 3, .column = 8 }, literal.?.start_point);
+    try std.testing.expectEqual(Point{ .row = 3, .column = 14 }, literal.?.end_point);
+
+    collector.list.clearRetainingCapacity();
+    try std.testing.expect(!syn.highlights_at_point(&collector, Collector.cb, SimpleNonRegex(*Collector), point, 0));
+
+    const node = try syn.node_at_point(point, 1);
+    try std.testing.expectEqualStrings("code_span", node.node.getType());
+    try std.testing.expectEqual(Point{ .row = 3, .column = 8 }, node.range().start_point);
+    try std.testing.expectEqualStrings("inline", (try syn.node_at_point(point, 0)).node.getType());
 }
 
 test "shared query cache with a lock" {
