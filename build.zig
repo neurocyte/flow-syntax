@@ -16,7 +16,10 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
 
-    const tree_sitter_host_dep = b.dependency("tree_sitter", .{});
+    const tree_sitter_host_dep = b.dependency("tree_sitter", .{
+        .target = b.graph.host,
+        .optimize = optimize,
+    });
 
     const cbor_dep = b.dependency("cbor", .{
         .target = target,
