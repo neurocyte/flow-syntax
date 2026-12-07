@@ -266,7 +266,9 @@ pub const SerializeError = error{OutOfMemory};
 pub fn toCbor(query: *TSQuery, allocator: std.mem.Allocator) SerializeError![]const u8 {
     var cb: Io.Writer.Allocating = .init(allocator);
     defer cb.deinit();
-    cbor.writeValue(&cb.writer, query.*) catch return error.OutOfMemory;
+    var stable = query.*;
+    stable.language = 0;
+    cbor.writeValue(&cb.writer, stable) catch return error.OutOfMemory;
     return cb.toOwnedSlice();
 }
 
